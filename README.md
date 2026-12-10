@@ -1,148 +1,332 @@
-# Somaliland Court Case Management System (CCMS)
+Somaliland Court Case Management System (CCMS)
 
-A complete, multi-court, web-based system for managing court operations in Somaliland: courts, judges, lawyers, clients,
-cases, hearings, documents, judgments, notifications, reports and activity logs.
-Built with **core PHP 8, MySQL (PDO), HTML5, CSS3, Bootstrap 5, JavaScript/AJAX, Font Awesome and Chart.js** - no frameworks, no Node.js.
-Runs on **XAMPP (Apache + MySQL)**.
+A web-based, multi-court management system designed to improve and streamline court operations across Somaliland.
 
----
+The system provides centralized management of courts, judges, lawyers, clients, cases, hearings, documents, judgments, notifications, reports, and activity logs.
 
-## 1. Features
+⸻
 
-| Area | What it does |
-|---|---|
-| Authentication | Login, secure logout (POST + CSRF), forgot/reset password, brute-force protection (account lock + IP throttle), session timeout |
-| RBAC | 6 roles: Super Administrator, Court Administrator, Judge, Court Clerk, Lawyer, Client - checked **on the server** for every request |
-| Multi-court isolation | Every court-owned record carries `court_id`; users only ever see their own court. Judges/lawyers/clients are further limited to *their* cases |
-| Courts | Register / edit / approve / suspend / delete courts (Hargeisa, Burao, Berbera, Borama, Gabiley, Erigavo, Las Anod). Users of a court that is not *approved* cannot log in |
-| Regions & cities | Manage regions and cities (dependent drop-downs via AJAX) |
-| Users | Staff accounts, activate/deactivate, unlock, delete |
-| Judges / Lawyers / Clients | Full CRUD, linked login accounts, optional client-portal account |
-| Cases | Auto case number (`HGA/CIV/2026/0001`), type, priority, status, parties (plaintiff/defendant), judge + lawyer assignment, search & filters, pagination |
-| Hearings | Schedule, edit, record outcome, delete; judge double-booking check; list view + monthly calendar |
-| Documents | Validated upload (extension + real MIME + 5 MB), random stored name, access-checked download, *internal* vs *shared with parties* visibility |
-| Judgments | Enter / edit judgments; case status moves to *Judgment Issued*; parties notified |
-| Status tracking | Visual progress stepper + activity timeline on each case |
-| Notifications | In-app notifications (bell badge, AJAX refresh) in the reader's language |
-| Reports | Total / pending / closed cases, by category, by status, by court, judge workload, upcoming hearings, monthly statistics, charts, **Excel (.xls) + CSV export**, **Print / Save as PDF** |
-| Activity logs | Who did what, when, from which IP (court admins see only their own court) |
-| Profile & settings | Edit profile, change password, language; system settings (Super Admin) |
-| UI | Navy / white / gold theme, responsive sidebar layout, light + dark mode, English / Somali language switcher |
+Project Overview
 
-## 2. Requirements
+The Somaliland Court Case Management System (CCMS) is designed to support the digital management of court operations and judicial records.
 
-* Windows / Linux / macOS with **XAMPP 8.x** (PHP **8.0+**, Apache 2.4, MySQL/MariaDB) - download from <https://www.apachefriends.org>
-* Extensions used (all enabled by default in XAMPP): `pdo_mysql`, `mbstring`, `fileinfo`
-* A modern browser. **Internet access is needed in the browser** because Bootstrap, Font Awesome and Chart.js are loaded from CDNs
-  (to work fully offline, download those files into `assets/` and change the three URLs in `includes/header.php`, `includes/footer.php`, `login.php`, `forgot_password.php`, `reset_password.php`).
+It enables multiple courts to operate within one centralized platform while maintaining separate court records, secure access permissions, and role-based user management.
 
-## 3. Installation (step by step)
+Project Name: Somaliland Court Case Management System
+Abbreviation: CCMS
+Version: 1.0.0
+Project Type: Web-Based Management System
+Target Region: Somaliland
+Backend: Core PHP 8
+Database: MySQL / MariaDB
+Frontend: HTML5, CSS3, Bootstrap 5, JavaScript and AJAX
+Development Environment: XAMPP
 
-1. **Install XAMPP** and open the *XAMPP Control Panel*. Click **Start** next to **Apache** and **MySQL**.
-2. **Copy the project**: unzip `Court_Case_Management_System_Somaliland.zip` and put the folder
-   `court-case-management` inside XAMPP's web root:
-   * Windows: `C:\xampp\htdocs\court-case-management`
-   * Linux: `/opt/lampp/htdocs/court-case-management`
-   * macOS: `/Applications/XAMPP/htdocs/court-case-management`
-3. **Create the database** - open <http://localhost/phpmyadmin>
-   1. Click **Import** (top menu) - *no need to create the database first*; the SQL file creates `court_case_management` itself.
-   2. **Choose file** -> `court-case-management/database/database.sql` -> click **Import** (bottom).
-   3. You should now see the database `court_case_management` with 18 tables and the demo data.
-   (Command line alternative: `mysql -u root < database/database.sql`)
-4. **Configure the connection** (only if needed): open `config/config.php`. XAMPP defaults already work:
-   ```php
-   define('DB_HOST', 'localhost');
-   define('DB_NAME', 'court_case_management');
-   define('DB_USER', 'root');
-   define('DB_PASS', '');        // XAMPP root has an empty password
-   ```
-5. **Run it**: open <http://localhost/court-case-management/> in your browser and log in with a demo account below.
-   (The web-folder name does not matter - the base URL is detected automatically.)
-6. **Uploads folder**: `uploads/documents/` must be writable by Apache (default on Windows). On Linux: `chmod -R 775 uploads` and make Apache's user the owner.
+⸻
 
-## 4. Demo login credentials
+Key Features
 
-| Role | Court | Username | Password |
-|---|---|---|---|
-| Super Administrator | all courts | `superadmin` | `Admin@123` |
-| Court Administrator | Hargeisa | `admin.hargeisa` | `Court@123` |
-| Court Administrator | Burao | `admin.burao` | `Court@123` |
-| Court Administrator | Borama | `admin.borama` | `Court@123` |
-| Court Administrator | Berbera | `admin.berbera` | `Court@123` |
-| Judge | Hargeisa | `judge.ahmed` / `judge.fadumo` / `judge.abdirahman` | `Judge@123` |
-| Judge | Burao | `judge.mohamed` / `judge.hodan` | `Judge@123` |
-| Judge | Borama | `judge.yusuf` | `Judge@123` |
-| Judge | Berbera | `judge.ismail` | `Judge@123` |
-| Court Clerk | Hargeisa | `clerk.hargeisa1` / `clerk.hargeisa2` | `Clerk@123` |
-| Court Clerk | Burao / Borama / Berbera | `clerk.burao` / `clerk.borama` / `clerk.berbera` | `Clerk@123` |
-| Lawyer | Hargeisa | `lawyer.abdilahi` / `lawyer.sagal` | `Lawyer@123` |
-| Lawyer | Burao / Borama | `lawyer.liban` / `lawyer.maryan` | `Lawyer@123` |
-| Client | Hargeisa | `client.mahad` / `client.ayaan` | `Client@123` |
-| Client | Burao / Borama | `client.hassan` / `client.sahra` | `Client@123` |
+1. Authentication and Security
 
-You can log in with the username **or** the e-mail (`<username>@ccms-demo.so`). *Change all demo passwords before any real use.*
-Las Anod Regional Court is intentionally in status **pending** to demonstrate the approval workflow (log in as `superadmin` -> Courts -> Approve).
+* Secure user login and logout.
+* Password hashing and verification.
+* Forgot and reset password functionality.
+* CSRF protection.
+* Login attempt limits and account lockout.
+* Secure session handling and timeout.
 
-## 5. Permissions matrix (RBAC)
+2. Role-Based Access Control (RBAC)
 
-| Capability | Super Admin | Court Admin | Judge | Clerk | Lawyer | Client |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|
-| Courts, regions, system settings | ✔ | own court contact only | | | | |
-| Manage users | ✔ | own court | | | | |
-| Manage judges / lawyers | ✔ | own court | | | | |
-| Manage clients | ✔ | own court | | own court | | |
-| Register / edit cases, parties | ✔ | ✔ | | ✔ | | |
-| Assign judge / lawyer | ✔ | ✔ | | ✔ | | |
-| Delete cases | ✔ | ✔ | | | | |
-| Schedule hearings | ✔ | ✔ | | ✔ | | |
-| Record hearing outcome | ✔ | ✔ | assigned cases | | | |
-| Upload / manage documents | ✔ | ✔ | view | ✔ | shared only | shared only |
-| Enter judgments | ✔ | | assigned cases | | | |
-| Update case status | ✔ | ✔ | assigned cases | ✔ | | |
-| Reports | ✔ (all) | own court | | | | |
-| Activity logs | ✔ (all) | own court | | | | |
-| View cases / hearings | all | own court | assigned | own court | assigned | own (as party) |
+The system supports six user roles:
 
-Court isolation is enforced in `includes/auth.php` (`case_scope()`, `court_clause()`, `assert_same_court()`), which every module uses.
+* Super Administrator
+* Court Administrator
+* Judge
+* Court Clerk
+* Lawyer
+* Client
 
-## 6. Project structure
+Each role has specific permissions enforced on the server.
 
-```
+3. Multi-Court Management
+
+* Register and manage multiple courts.
+* Approve, suspend, and manage court registrations.
+* Manage court-specific users and records.
+* Separate court data using court_id.
+* Restrict unauthorized access to other courts’ records.
+
+4. Case Management
+
+* Register and manage court cases.
+* Automatically generate case numbers.
+* Assign judges and lawyers.
+* Manage plaintiffs and defendants.
+* Search, filter, and paginate case records.
+* Track case status and progress.
+
+5. Hearings and Calendar
+
+* Schedule court hearings.
+* Edit and manage hearing schedules.
+* Record hearing outcomes.
+* Check judge scheduling conflicts.
+* View hearings in calendar and list formats.
+
+6. Documents and Judgments
+
+* Upload and manage case documents.
+* Validate uploaded file types and sizes.
+* Control document visibility.
+* Record and update judgments.
+* Notify relevant parties about judgments.
+
+7. Notifications and Reports
+
+* In-app notifications.
+* Dashboard statistics and charts.
+* Case and hearing reports.
+* Judge workload reports.
+* Monthly statistics.
+* Excel and CSV exports.
+* Print reports or save them as PDF.
+
+8. Additional Features
+
+* Activity logs.
+* User profile management.
+* Password changes.
+* English and Somali language support.
+* Light and dark themes.
+* Responsive user interface.
+
+⸻
+
+Technology Stack
+
+Technology	Purpose
+PHP 8	Backend development
+MySQL / MariaDB	Database management
+PDO	Database connectivity
+HTML5	Page structure
+CSS3	Styling
+Bootstrap 5	Responsive interface
+JavaScript	Client-side functionality
+AJAX	Asynchronous requests
+Font Awesome	Icons
+Chart.js	Dashboard charts
+XAMPP	Local development environment
+
+⸻
+
+Project Structure
+
 court-case-management/
-├── index.php  login.php  logout.php  dashboard.php  forgot_password.php  reset_password.php  set_lang.php  download.php
-├── assets/ (css/style.css, js/app.js, images/)
-├── config/config.php            database + app settings
-├── includes/                    bootstrap, db (PDO), helpers, auth/RBAC, lang loader, stats, header/footer layout
-├── lang/ (en.php, so.php)       centralised translations
-├── dashboards/                  one dashboard per role (super_admin, court_admin, judge, clerk, lawyer, client)
-├── modules/                     courts, regions, users, judges, lawyers, clients, cases, case_form, case_view, case_actions,
-│                                hearings, calendar, documents, judgments, notifications, reports, logs, profile, settings
-├── ajax/                        cities.php, notifications.php
-├── uploads/documents/           uploaded case documents (web access denied by .htaccess; served via download.php)
-└── database/database.sql        schema + demo data
-```
+│
+├── assets/
+│   ├── css/
+│   ├── js/
+│   └── images/
+│
+├── ajax/
+│
+├── config/
+│   └── config.php
+│
+├── database/
+│   └── database.sql
+│
+├── dashboards/
+│   ├── super_admin/
+│   ├── court_admin/
+│   ├── judge/
+│   ├── clerk/
+│   ├── lawyer/
+│   └── client/
+│
+├── includes/
+│
+├── lang/
+│   ├── en.php
+│   └── so.php
+│
+├── modules/
+│
+├── uploads/
+│   └── documents/
+│
+├── index.php
+├── login.php
+├── logout.php
+├── dashboard.php
+├── forgot_password.php
+├── reset_password.php
+└── README.md
 
-## 7. Security summary
+⸻
 
-PDO prepared statements everywhere (no string-built user input) · `password_hash()` / `password_verify()` (bcrypt) · CSRF token on every POST ·
-session cookie `HttpOnly` + `SameSite=Lax`, strict mode, `session_regenerate_id()` on login · account lock after 5 failed logins for 15 min + IP throttle ·
-output escaping with `htmlspecialchars` (`e()`) · upload validation (size, extension whitelist, real MIME type, random file name, PHP execution denied in `uploads/`) ·
-server-side RBAC and court-level isolation (including downloads) · idle session timeout · `.htaccess` blocks direct access to `config/`, `includes/`, `database/`, `uploads/`.
+System Requirements
 
-## 8. Notes & limitations
+Before installation, make sure you have:
 
-* **Password reset e-mail**: XAMPP has no mail server, so with `DEMO_MODE = true` (config.php) the reset link is shown on screen. Set it to `false` and add mail sending in `forgot_password.php` for production.
-* **PDF export**: use *Print / Save as PDF* on the Reports page (browser print dialog, print-friendly CSS). **Excel export** produces an `.xls` file (HTML table, opens in Excel/LibreOffice) and a CSV file.
-* Notifications are stored as translation keys, so each user reads them in their own language.
-* Deleting a record that is still referenced (e.g. a judge with assigned cases, a court with cases) is refused by the foreign keys - deactivate it instead.
+* PHP 8.0 or later.
+* MySQL or MariaDB.
+* Apache Web Server.
+* XAMPP.
+* A modern web browser.
+* Internet connection for externally hosted frontend libraries.
 
-## 9. Quick test checklist (court isolation & roles)
+Required PHP Extensions
 
-1. Log in as `admin.hargeisa` -> Cases: only `HGA/...` cases. Change a URL to a Burao case (`case_view.php?id=9`) -> **404**.
-2. Log in as `admin.burao` -> only `BUR/...` cases; Judges/Lawyers/Clients/Users show only Burao records.
-3. `judge.ahmed` sees only cases 1, 4 and 7 (assigned to him); `judge.fadumo` sees 2 and 5.
-4. `client.mahad` sees only `HGA/CIV/2026/0001`; internal documents are hidden, shared ones can be downloaded; opening `download.php?id=3` -> 404.
-5. `lawyer.abdilahi` sees cases 1 and 4 only; cannot open Users/Courts (403).
-6. Register a case as `clerk.hargeisa1`, assign judge + lawyer; log in as that judge/lawyer to see it and the notification.
-7. Switch language EN <-> SO (top bar) and light/dark mode.
-8. `superadmin` -> Courts -> approve *Las Anod*; Reports -> export Excel/CSV; Logs shows all activity.
+* pdo_mysql
+* mbstring
+* fileinfo
+
+⸻
+
+Installation Guide
+
+Step 1: Install XAMPP
+
+Download XAMPP from:
+
+https://www.apachefriends.org/
+
+Install it and start Apache and MySQL from the XAMPP Control Panel.
+
+Step 2: Copy the Project
+
+Extract the project ZIP file and place the project folder inside the XAMPP htdocs directory.
+
+Example Windows path:
+
+C:\xampp_new4\htdocs\court-case-management
+
+Step 3: Import the Database
+
+1. Open phpMyAdmin.
+2. Select the Import tab.
+3. Choose database/database.sql.
+4. Click Import.
+5. Confirm that the court_case_management database and its 18 tables have been created.
+
+Local phpMyAdmin URL:
+
+http://localhost:8080/phpmyadmin
+
+Step 4: Configure the Database
+
+Open:
+
+config/config.php
+
+Check the database configuration:
+
+define('DB_HOST', 'localhost');
+define('DB_PORT', '3306');
+define('DB_NAME', 'court_case_management');
+define('DB_USER', 'root');
+define('DB_PASS', '');
+
+These are the default local XAMPP settings. Update them if your database configuration is different.
+
+Step 5: Run the System
+
+Open your browser and visit:
+
+http://localhost:8080/court-case-management/
+
+The system login page should appear.
+
+Step 6: Upload Directory
+
+The uploads/documents/ directory must be writable by Apache so the system can store uploaded case documents.
+
+⸻
+
+Supported Courts and Locations
+
+The system is designed to support multiple courts across Somaliland, including:
+
+* Hargeisa
+* Burao
+* Berbera
+* Borama
+* Gabiley
+* Erigavo
+* Las Anod
+
+Additional courts can be registered and managed through the Super Administrator dashboard.
+
+⸻
+
+Security Implementation
+
+The project includes the following security measures:
+
+* Password hashing using PHP password_hash().
+* Password verification using password_verify().
+* PDO prepared statements.
+* CSRF protection.
+* Server-side role and permission checks.
+* Court-level data isolation.
+* Secure session handling.
+* File upload validation.
+* Restricted access to sensitive directories.
+* Login attempt protection.
+* Controlled document downloads.
+
+⸻
+
+Testing Checklist
+
+The following system features can be tested:
+
+* User authentication for all six roles.
+* Court registration and approval.
+* User and staff management.
+* Case registration and assignment.
+* Hearing scheduling.
+* Document upload and access permissions.
+* Judgment management.
+* Notifications.
+* Reports and data exports.
+* English and Somali language switching.
+* Light and dark themes.
+* Multi-court access restrictions.
+
+⸻
+
+Current Limitations
+
+* Password reset emails require an external mail service for production use.
+* PDF reports use the browser’s Print / Save as PDF functionality.
+* Bootstrap, Font Awesome, and Chart.js require internet access when loaded from CDNs.
+* Additional security and functional testing is recommended before production deployment.
+
+⸻
+
+Future Improvements
+
+* Email and SMS notification integration.
+* Advanced analytics and reporting.
+* Online case application and tracking.
+* Improved document management.
+* Production email service integration.
+* Deployment to a secure production server.
+
+⸻
+
+Project Purpose
+
+This project demonstrates the design and implementation of a centralized, web-based court management platform intended to improve court administration, case organization, record management, and access control across Somaliland.
+
+Project: Somaliland Court Case Management System (CCMS)
+Version: 1.0.0
+Backend: Core PHP 8
+Database: MySQL
+Environment: XAMPP
+
+⸻
+
+Developed as an Information and Communication Technology (ICT) project.
