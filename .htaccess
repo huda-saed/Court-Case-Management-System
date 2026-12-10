@@ -1,0 +1,5 @@
+# Hardening (works on XAMPP when AllowOverride is enabled - default in XAMPP)
+Options -Indexes
+<FilesMatch "\.(sql|md|log|ini)$">
+  Require all denied
+</FilesMatch>
